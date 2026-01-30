@@ -1,0 +1,478 @@
+\documentclass{article}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepackage{hyperref}
+
+
+\pgfplotsset{compat=1.14}
+\begin{document}
+
+\title{COP4533 - Programming Assignment Milestone-1 Report}
+\date{}
+\maketitle
+{\color{red}
+This document provides a template for writing the report for \textsc{Milestone-1}.  
+Its purpose is to give you a clear base structure for your write-up, along with tips and suggestions on what to include in each section.  
+To illustrate the expected level of detail, the template uses the \textit{Interval Scheduling} problem as an example. 
+}
+
+\section{Team Members}
+{\color{red} Samantha Bennett worked on creating and implementing both algorithms, their proofs, and completed the questions for problem 1. Sophia Shah worked on creating and implementing both alogorithms, the comparative study, and the algorithm analysis.}
+
+\section{Algorithm Design and Analysis}
+
+\subsection{Algorithm 1 (ProblemS1)}
+
+\subsubsection{Description}
+
+We can solve the collecting treasure problem using a greedy algorithm.
+
+\textbf{Greedy strategy:} Always choose the last vault and loop backwards choosing every vault k + 1 steps down from there.
+
+\textbf{Step by step example:}  
+Suppose we have the list of treasure vault values and k = 2:  
+\[
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].
+\]  
+\begin{enumerate}
+  \item Select $13$, the last vault value.  
+  \item The next compatible vault is $10$, as it is k + 1 steps away from the previously chosen vault.  
+  \item Then choose $7$. 
+  \item Then choose $4$.  
+  \item Finally, choose $1$.  
+\end{enumerate}
+
+The resulting list is $[1, 4, 7, 10, 13]$ with 5 vaults and a total value of 35. 
+
+\begin{algorithm}[H]
+\caption{Finding Maximum Total Vault Value}\label{alg:interval}
+\begin{algorithmic}[1]
+\Procedure{MaxVault}{$n, k, v_1, v_2, \ldots, v_n$}
+    \State Sort all jobs by finish times so that $f_1 \leq f_2 \leq \cdots \leq f_n$
+    \State $S \gets \emptyset$ \Comment{set of vaults selected}
+    \State TotalValue $\gets 0$
+    \Comment{total value of vaults selected}
+    \For{$i = n \text{ down to } 1 \text{ step } (k+1)$}
+        \State $S \gets S \cup \{i\}$
+        \State TotalValue $\gets$ TotalValue $+ v_i$
+    \EndFor
+    \State \Return (TotalValue, $S$)
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsubsection{Correctness Proof}
+
+\noindent\textbf{Theorem.} 
+
+The Program1 algorithm always gives the correct solution for Problem S1.
+
+\noindent\textbf{Optimality Proof.} [by contradiction]  
+
+Assume for the sake of contradiction that the greedy algorithm is not optimal.
+
+\begin{enumerate}  
+    \item Let $i_1, i_2, \ldots, i_k$ denote the set of vaults selected by the greedy algorithm, and let $j_1, j_2, \ldots, j_m$ denote the set of vaults in an optimal solution.  
+    \item Suppose the total value selected by the greedy algorithm is less than the optimal total value: $\text{total}_{greedy} < \text{total}_{optimal}$.  
+    \item Since the greedy algorithm always selects the next rightmost  available vault that is at least $k$ positions apart from the last selected vault, it follows that $i_m \geq j_m$ for all corresponding $m$.  
+    \item Therefore, every vault chosen by the greedy algorithm has a value greater than or equal to the value of the corresponding vault in the optimal solution.  
+    \item The greedy algorithm also always selects the maximum possible number of vaults under the $k$-spacing constraint, since it starts with the rightmost vault and moves left by the smallest possible step, $k+1$, positions each time.  
+    \item The optimal solution cannot contain more vaults than the greedy solution, and cannot have a higher total value. Thus, $\text{total}_{greedy} \geq \text{total}_{optimal}$.  
+    \item This contradicts our earlier assumption that $\text{total}_{greedy} < \text{total}_{optimal}$.  
+\end{enumerate}
+
+Therefore, the greedy algorithm must be optimal, meaning that the set of indices chosen by the greedy algorithm are optimal under the $k$-spacing constraint.
+
+Hence, the greedy algorithm is optimal.
+
+\vspace{1em}
+
+\noindent\textbf{Feasibility Proof.} 
+
+To show that the greedy algorithm is feasible, we must prove that no two selected vault indices violate the $k$-spacing constraint.
+
+\begin{enumerate} 
+    \item The greedy algorithm begins by selecting the rightmost vault index $i_1 = n$.  
+    \item After selecting a vault at position $i_t$, the algorithm jumps exactly $k + 1$ positions to the left to select the next vault, i.e., $i_{t+1} = i_t - (k + 1)$.  
+    \item Therefore, for any two consecutive selected vaults $i_t$ and $i_{t+1}$, we have  
+    \[
+    i_t - i_{t+1} = k + 1 > k.
+    \]
+    \item This guarantees that each chosen vault is more than $k$ indices apart from the previous one.  
+    \item Since this property holds for every consecutive pair of selections, all vaults in the greedy algorithm set satisfy the $k$-spacing constraint.  
+\end{enumerate}
+
+Hence, the greedy algorithm always produces a feasible solution.
+
+\vspace{1em}
+
+\noindent\textbf{Conclusion:}  
+Both the feasibility proof and the optimality proof demonstrate that the greedy algorithm always produces a valid (feasible) and optimal set of vault selections under the $k$-spacing constraint.  
+Therefore, the greedy algorithm is correct for the given vault value constraints.
+
+
+\subsubsection{Runtime Analysis}
+
+Let $n$ be the number of vault values in the list.  
+The greedy algorithm scans the list from the end to the beginning, jumping left by $(k + 1)$ indices after each selection, represented by the loop:   
+\[
+\texttt{for i in range(len(values) - 1, -1, -k - 1):}
+\]
+
+Each iteration performs one append and one addition.  
+The number of loop iterations $t$ can be expressed as:
+
+\[
+t = \left\lfloor \frac{(n - 1) - 0}{k + 1} \right\rfloor + 1 = \Theta\!\left( \frac{n}{k + 1} \right).
+\]
+
+Hence, the total running time is:
+
+\[
+T(n, k) = O\!\left( \frac{n}{k + 1} \right).
+\]
+
+If $k$ is a constant, then $(k + 1)$ is also constant and can be removed from the expression.  
+Therefore,
+
+\[
+T(n, k) = O(n) \quad \text{and} \quad T(n, k) = \Omega(n).
+\]
+
+Combining these bounds gives
+
+\[
+T(n, k) = \Theta(n).
+\]
+
+Since the loop visits at most $n / (k + 1)$ elements and each iteration takes constant time, the greedy vault selection algorithm runs in $\Theta(n)$ time when $k$ is constant.
+
+\subsection{Question 1}
+\textbf{Step by step example:}  
+Suppose we have the list of vault values:  
+\[
+Q_1 = [10,\, 3,\, 12,\, 7,\, 20,\, 3].
+\]
+and $k = 2$
+
+\begin{enumerate}
+  \item Start from the end of the list. The last vault value is $3$ (index 6). Select it first.  
+  \item Move left by $k + 1 = 3$ indices. The next vault is at index 3 with value $12$. Select it.  
+  \item Moving another $k + 1$ indices left would take us before the start of the list, so the algorithm stops here.  
+\end{enumerate}
+
+The greedy algorithm (P–S1) selects vaults with values $[12, 3]$ (indices 3 and 6),  
+giving a total value of \texttt{12 + 3 = 15}
+
+\vspace{1em}
+
+The optimal solution selects vaults with values $[10, 20]$ (indices 1 and 4),  
+giving a total value of \texttt{10 + 20 = 30}
+
+\vspace{1em}
+
+Hence, for this input, the greedy algorithm (P–S1) does not produce the optimal total vault value.
+
+
+\subsection{Question 2}
+\textbf{Step by step example:}  
+Suppose we have the list of vault values:  
+\[
+Q_2 = [10,\, 1,\, 1,\, 10,\, 1,\, 1,\, 9].
+\]
+and $k = 1$
+
+\begin{enumerate}
+  \item Start from the end of the list. The last vault value is $9$ (index 6). Select it first.  
+  \item Move left by $k + 1 = 2$ indices. The next vault is at index 4 with value $1$. Select it.  
+  \item Move left again by $2$ indices. The next vault is at index 2 with value $1$. Select it.  
+  \item Move left once more by $2$ indices. The next vault is at index 0 with value $10$. Select it.  
+  \item Moving another $k + 1$ indices left would go out of bounds, so the algorithm stops here.  
+\end{enumerate}
+
+The greedy algorithm (P–S1) selects vaults with values $[10, 1, 1, 9]$ (indices 0, 2, 4, 6),  
+giving a total value of \texttt{10 + 1 + 1 + 9 = 21}.
+
+\vspace{1em}
+
+The optimal solution, however, selects vaults with values $[10, 10, 9]$ (indices 0, 3, 6),  
+giving a total value of \texttt{10 + 10 + 9 = 29}.
+
+\vspace{1em}
+
+Hence, for this input, the greedy algorithm (P–S1) does not achieve the optimal total vault value because it chooses smaller local values instead of maximizing the overall sum.
+
+
+\subsection{Algorithm 2 (ProblemS2)}
+
+\subsubsection{Description}
+
+We can solve the collecting treasure problem using a greedy algorithm that selects vaults from both ends of the list.
+
+\textbf{Greedy strategy:} Initialize 2 pointers, one at the leftmost vault and one at the rightmost vault.
+At each step, compare the vault values at both ends:
+\begin{itemize}
+    \item If the rightmost vault has a higher value, choose it and move the right pointer left by $k + 1$ steps.  
+    \item Otherwise, choose the leftmost vault and move the left pointer right by $k + 1$ steps.  
+\end{itemize}
+Repeat this process until the two pointers cross.  
+This process makes sure that at every iteration, the algorithm picks the locally optimal vault value available under the $k$-spacing constraint.
+
+\textbf{Step by step example:}  
+Suppose we have the list of treasure vault values and k = 2:  
+\[
+[12,\, 8,\, 3,\, 4,\, 5,\, 8,\, 13,\, 14].
+\]  
+\begin{enumerate}
+  \item Compare the first ($12$) and last ($14$) vaults. Since $14 > 12$, select the rightmost vault (index 8). Move the right pointer left by $k + 1 = 2$ steps to index 6.  
+  \item Compare vaults at indices $1$ and $6$ (values $12$ and $13$). Since $13 > 12$, select the rightmost vault (index 7). Move the right pointer left by 2 steps to index 4.  
+  \item Compare vaults at indices $1$ and $4$ (values $12$ and $5$). Since $12 > 5$, select the leftmost vault (index 1). Move the left pointer right by 2 steps to index 3.  
+  \item Compare vaults at indices $3$ and $4$ (values $3$ and $5$). Since $5 > 3$, select the rightmost vault (index 5). Move the right pointer left by 2 steps to index 2.  
+  \item The left pointer (index 3) is now greater than the right pointer (index 2), so the algorithm stops.  
+\end{enumerate}
+
+The selected vault indexes are $[1, 5, 7, 8]$ with values $[12, 8, 13, 14]$ and a total value of 47. 
+
+\begin{algorithm}[H]
+\caption{Finding Maximum Total Vault Value}\label{alg:interval}
+\begin{algorithmic}[1]
+\Procedure{MaxVault}{$n, k, v_1, v_2, \ldots, v_n$}
+    \State $left \gets 0$, $right \gets n - 1$
+    \State $TotalValue \gets 0$
+    \State $LeftList \gets [\,]$, $RightList \gets [\,]$
+    \While{$left \leq right$}
+        \If{$v_{left+1} < v_{right+1}$}
+            \State append $(right + 1)$ to $RightList$
+            \State $TotalValue \gets TotalValue + v_{right+1}$
+            \State $right \gets right - (k + 1)$
+        \Else
+            \State append $(left + 1)$ to $LeftList$
+            \State $TotalValue \gets TotalValue + v_{left+1}$
+            \State $left \gets left + (k + 1)$
+        \EndIf
+    \EndWhile
+    \State $PickList \gets LeftList +$ reverse($RightList$)
+    \State \Return $(TotalValue, PickList)$
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+
+
+
+\subsubsection{Correctness Proof}
+
+\noindent\textbf{Theorem.}  
+
+The Program2 Greedy algorithm always gives the correct solution for Problem S2.
+
+\vspace{1em}
+
+\noindent\textbf{Optimality Proof.} [by contradiction]  
+
+Assume, for the sake of contradiction, that the greedy algorithm is not optimal.
+
+\begin{enumerate}  
+    \item \textbf{Key Observation:} The maximum remaining value at each step is always located at one of the two ends of the input list because of the unimodal structure of the vault values.  
+    \item Let $i_1, i_2, \ldots, i_k$ denote the set of vaults selected by the greedy algorithm, and let $j_1, j_2, \ldots, j_m$ denote the set of vaults in an optimal solution.  
+    \item Suppose the total value selected by the greedy algorithm is less than that of the optimal solution: $\text{total}_{greedy} < \text{total}_{optimal}$.  
+    \item Through Key Observation 1 and since the greedy algorithm always compares the vaults at both ends and selects the larger of the two, it always picks the best possible next vault value at each step.  
+    \item Therefore, if the optimal solution selects a different vault than the greedy algorithm at any step (say it chooses $v_{j}$ while the greedy algorithm chooses $v_{i}$), then by construction $v_{j} \leq v_{i}$.  
+    \item Replacing $v_{j}$ in the optimal solution with $v_{i}$ would increase or maintain the optimal solution's total value. This implies that the greedy solution’s total value is at least as large as the optimal solution's total value.  
+    \item Therefore, $\text{total}_{greedy} \geq \text{total}_{optimal}$, contradicting our earlier assumption that $\text{total}_{greedy} < \text{total}_{optimal}$.  
+\end{enumerate}
+
+Hence, the greedy algorithm must be optimal, meaning that the set of indices chosen by the Program2 greedy algorithm are optimal under the $k$-spacing constraint.
+
+\vspace{1em}
+
+\noindent\textbf{Feasibility Proof.}  
+
+To show that the greedy algorithm is feasible, we must prove that no two selected vault indices violate the $k$-spacing constraint.
+
+\begin{enumerate} 
+    \item The greedy algorithm maintains two pointers: one moving from the left end and one from the right end of the list.  
+    \item Each time a vault is selected, the algorithm skips $k$ indices on that same side before making another selection.  
+    \item Therefore, every new selected vault is at least $k + 1$ positions away from the previously selected vault on that side.  
+    \item Because the left and right selections are independent and never overlap, no two chosen vaults ever violate the $k$-spacing constraint.  
+    \item Thus, all vaults in the greedy set satisfy the required spacing condition.  
+\end{enumerate}
+
+Hence, the Program2 greedy algorithm always produces a feasible solution.
+
+\vspace{1em}
+
+\noindent\textbf{Conclusion:}  
+Both the feasibility and optimality proofs demonstrate that the Program2 greedy algorithm always produces a valid (feasible) and optimal set of vault selections under the given $k$-spacing constraint.  
+Therefore, the greedy algorithm is correct for the given vault value constraints.
+
+
+\subsubsection{Runtime Analysis}
+
+Let $n$ be the number of vault values in the list.  
+The two-pointer greedy algorithm maintains two indices, $left$ and $right$, initially set to $0$ and $n-1$.  
+At each iteration exactly one pointer is moved by $k+1$ positions and the loop runs:
+
+\[
+\texttt{while left <= right:}
+\]
+\[
+\quad\texttt{if values[left] < values[right]: right -= k+1 \; else: left += k+1}
+\]
+
+Each iteration performs a constant amount of work (one comparison, one append, one addition, and one pointer update), so cost per iteration is $O(1)$.
+
+Let $t$ be the number of iterations. Each iteration decreases the size of the active interval $[left, right]$ by exactly $k+1$ positions because one endpoint jumps inward by $k+1$. The initial active interval length is $n$. Thus after $t$ iterations the remaining interval length is at most
+\[
+n - t(k+1).
+\]
+The loop stops when this remaining length becomes negative (when the pointers cross). Therefore $t$ is the smallest integer satisfying
+\[
+n - t(k+1) \le 0 \quad\Longrightarrow\quad t \ge \frac{n}{k+1}.
+\]
+Combining this with the observation that each iteration reduces the interval by exactly $k+1$ shows
+\[
+t = \left\lceil\frac{n}{k+1}\right\rceil = \Theta\!\left(\frac{n}{k+1}\right).
+\]
+
+Since each iteration is $O(1)$, the total running time is
+\[
+T(n,k) = \Theta\!\left(\frac{n}{k+1}\right).
+\]
+
+If $k$ is a constant then $(k+1)$ is a constant factor and can be dropped from the notation. Therefore,
+\[
+T(n,k)=\Theta(n).
+\]
+
+When $k$ is a constant, the loop performs $\Theta\!\big(\frac{n}{k+1}\big)=\Theta(n)$ iterations and each iteration takes constant time.
+
+\section{Experimental Comparative Study}
+
+\subsection{Experimental Setup}
+
+This experimental comparative study was generated using the time module in python. 
+
+A \textbf{start time} and \textbf{end time} variable were created and subtracted from each other to track the total elapsed running time of each algorithm, measured in microseconds.
+
+For Program1, a simple function was created to generate a list of values where n = 1000, 2000, 3000, 4000, and 5,000. The values also utilized a small randomized increment to keep the values increasing.
+
+\vspace{1em}
+
+\begin{algorithmic}[1]
+\State \textbf{Input:} $n$
+\State \textbf{Output:} list of non-decreasing values $values$
+\State $values \gets [\,0\,]$
+\For{$i \gets 1$ to $n-1$}
+    \State $increment \gets$ random integer between $0$ and $10$
+    \State $nextValue \gets values[i-1] + increment$
+    \State append $nextValue$ to $values$
+\EndFor
+\State \Return $values$
+\end{algorithmic}
+
+\vspace{1em}
+
+For Program2, another simple function was created also utilizing a small randomized increment. A random local minimum is selected, then the decreasing left side is generated, then the increasing right side is generated.
+
+\vspace{1em}
+
+\begin{algorithmic}[1]
+\State \textbf{Input:} $n$
+\State \textbf{Output:} list of positive unimodal values $values$
+\State $p \gets$ random integer between $1$ and $n - 1$
+\State $start \gets$ random integer between $50$ and $100$
+\State $left \gets [\,start\,]$
+\For{$i \gets 1$ to $p - 1$}
+    \State $decrement \gets$ random integer between $0$ and $10$
+    \State $nextValue \gets \max(1,\ left[i-1] - decrement)$
+    \State append $nextValue$ to $left$
+\EndFor
+\State $right \gets [\,left[-1]\,]$
+\For{$i \gets p$ to $n - 1$}
+    \State $increment \gets$ random integer between $0$ and $10$
+    \State $nextValue \gets right[i - p] + increment$
+    \State append $nextValue$ to $right$
+\EndFor
+\State $values \gets right$
+\State \Return $values$
+\end{algorithmic}
+
+
+
+\subsection{Plot 1}
+
+\begin{filecontents}{p1.dat}
+X   Points   Program1
+1   10000    386.54
+2   20000    647.08
+3   30000    959.06
+4   40000    1372.82
+5   50000    1883.42
+\end{filecontents}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel=Number of Elements,
+    ylabel=Running Time (microseconds),
+    xticklabels from table={p1.dat}{Points},
+    xtick=data,
+    legend style={at={(0.97,0.03)},anchor=south east}
+]
+\addplot[blue,thick,mark=square*] table [y=Program1,x=X]{p1.dat};
+\addlegendentry{Program 1}
+\end{axis}
+\end{tikzpicture}
+\caption{Runtime analysis of Program1}
+\label{plot1}
+\end{figure}
+
+The plot follows a linearly increasing pattern, meaning the runtime increases at the same rate as the input size increases.
+
+\subsection{Plot 2}
+\begin{filecontents}{p1.dat}
+X   Points   Program1
+1   10000    478.40
+2   20000    1338.80
+3   30000    1712.28
+4   40000    3092.64
+5   50000    3938.90
+\end{filecontents}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel=Number of Elements,
+    ylabel=Running Time (microseconds),
+    xticklabels from table={p1.dat}{Points},
+    xtick=data,
+    legend style={at={(0.97,0.03)},anchor=south east}
+]
+\addplot[red,thick,mark=square*] table [y=Program1,x=X]{p1.dat};
+\addlegendentry{Program 2}
+\end{axis}
+\end{tikzpicture}
+\caption{Runtime analysis of Program2}
+\label{plot1}
+\end{figure}
+
+The plot follows a linearly increasing pattern, meaning the runtime increases at the same rate as the input size increases.
+
+\subsection{Observations/Comments}
+Both algorithms scale linearly with input size. For both Plot 1 and Plot 2, the runtime steadily increases with the input size, indicating that the time complexity grows linearly.
+
+Algorithm 1 runs faster than Algorithm 2. The gap between values widens as n increases, indicating that Algorithm 2's complexity is higher than Algorithm 1, even though they both have a linear time complexity.
+
+\section{Conclusion}
+{\color{red} Summarize your learning experience in Milestone 1. Reflect on design, analysis, experiments, and challenges.}
+
+\end{document}
